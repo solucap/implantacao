@@ -1,9 +1,47 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useExecution, ExecutionStep } from '../hooks/useExecution';
 import { useProjects } from '../hooks/useProjects';
 
+function injectPulseAnimation() {
+  if (document.getElementById('pulse-keyframes')) return;
+  const style = document.createElement('style');
+  style.id = 'pulse-keyframes';
+  style.textContent = `@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }`;
+  document.head.appendChild(style);
+}
+
+interface StepPreview {
+  risco?: string;
+  prioridade?: string;
+  action?: string;
+}
+
+function parseStepPreview(output?: string): StepPreview | null {
+  if (!output) return null;
+  try {
+    const parsed = JSON.parse(output);
+    if (parsed && typeof parsed === 'object') {
+      const { risco, prioridade, action } = parsed as Record<string, unknown>;
+      if (risco || prioridade || action) {
+        return {
+          risco: typeof risco === 'string' ? risco : undefined,
+          prioridade: typeof prioridade === 'string' ? prioridade : undefined,
+          action: typeof action === 'string' ? action : undefined,
+        };
+      }
+    }
+  } catch {
+    // not JSON, ignore
+  }
+  return null;
+}
+
 function StepRow({ step }: { step: ExecutionStep; index: number }) {
+  useEffect(() => {
+    injectPulseAnimation();
+  }, []);
+
   const icons = { pending: '○', running: '●', done: '✓', blocked: '✕' };
   const colors = {
     pending: 'var(--text-disabled)',
@@ -12,36 +50,80 @@ function StepRow({ step }: { step: ExecutionStep; index: number }) {
     blocked: 'var(--danger)',
   };
   const color = colors[step.status];
+  const preview = step.status === 'done' ? parseStepPreview(step.output) : null;
 
   return (
     <div
       style={{
-        display: 'flex',
-        alignItems: 'flex-start',
-        gap: 10,
         padding: '8px 0',
         borderBottom: '1px solid var(--border)',
         opacity: step.status === 'pending' ? 0.45 : 1,
       }}
     >
-      <span style={{ fontSize: 12, color, width: 14, flexShrink: 0, marginTop: 1 }}>
-        {icons[step.status]}
-      </span>
-      <div style={{ flex: 1 }}>
-        <p style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' }}>
-          {step.agentId.replace('agent_', '')}
-        </p>
-        {step.output && (
-          <p style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 2 }}>{step.output}</p>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+        <span style={{ fontSize: 12, color, width: 14, flexShrink: 0, marginTop: 1 }}>
+          {icons[step.status]}
+        </span>
+        <div style={{ flex: 1 }}>
+          <p style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' }}>
+            {step.agentId.replace('agent_', '')}
+          </p>
+          {step.output && (
+            <p style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 2 }}>{step.output}</p>
+          )}
+          {step.status === 'blocked' && step.blockedReason && (
+            <p style={{ fontSize: 11, color: 'var(--danger)', marginTop: 2 }}>{step.blockedReason}</p>
+          )}
+        </div>
+        {step.durationMs && (
+          <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>
+            {(step.durationMs / 1000).toFixed(1)}s
+          </span>
+        )}
+        {step.status === 'running' && (
+          <span
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: '50%',
+              background: 'var(--brand)',
+              flexShrink: 0,
+              marginTop: 3,
+              animation: 'pulse 1.2s ease-in-out infinite',
+            }}
+          />
         )}
       </div>
-      {step.durationMs && (
-        <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>
-          {(step.durationMs / 1000).toFixed(1)}s
-        </span>
-      )}
-      {step.status === 'running' && (
-        <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--brand)', flexShrink: 0, marginTop: 3 }} />
+      {preview && (
+        <div
+          style={{
+            marginTop: 8,
+            marginLeft: 24,
+            background: 'var(--bg-elevated)',
+            border: '1px solid var(--border)',
+            borderRadius: 6,
+            padding: '6px 10px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2,
+          }}
+        >
+          {preview.risco && (
+            <p style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-secondary)' }}>
+              <span style={{ color: 'var(--text-muted)' }}>risco: </span>{preview.risco}
+            </p>
+          )}
+          {preview.prioridade && (
+            <p style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-secondary)' }}>
+              <span style={{ color: 'var(--text-muted)' }}>prioridade: </span>{preview.prioridade}
+            </p>
+          )}
+          {preview.action && (
+            <p style={{ fontSize: 10, fontFamily: 'monospace', color: 'var(--text-secondary)' }}>
+              <span style={{ color: 'var(--text-muted)' }}>action: </span>{preview.action}
+            </p>
+          )}
+        </div>
       )}
     </div>
   );
@@ -49,7 +131,7 @@ function StepRow({ step }: { step: ExecutionStep; index: number }) {
 
 export default function ExecutarPage() {
   const { projects } = useProjects();
-  const { run, status, loading, error } = useExecution();
+  const { run, cancel, reset, status, loading, error, executionId } = useExecution();
   const navigate = useNavigate();
 
   const [clientName, setClientName] = useState('');
@@ -58,11 +140,22 @@ export default function ExecutarPage() {
 
   const isRunning = status?.status === 'running' || loading;
   const isDone = status && status.status !== 'running';
-  const canRun = clientName.trim() !== '' && !isRunning;
+  const canRun = clientName.trim() !== '' && squad.trim() !== '' && !isRunning;
 
   const handleRun = () => {
     if (!canRun) return;
     void run(clientName, squad, problem);
+  };
+
+  const handleCancel = () => {
+    cancel();
+  };
+
+  const handleReset = () => {
+    reset();
+    setClientName('');
+    setSquad('implantacao-industrial');
+    setProblem('');
   };
 
   return (
@@ -157,23 +250,42 @@ export default function ExecutarPage() {
 
         {/* Botão */}
         <div style={{ marginTop: 'auto' }}>
-          <button
-            onClick={handleRun}
-            disabled={!canRun}
-            style={{
-              width: '100%',
-              padding: '9px',
-              background: canRun ? 'var(--brand)' : 'var(--bg-elevated)',
-              border: 'none',
-              borderRadius: 'var(--radius-md)',
-              color: canRun ? '#fff' : 'var(--text-disabled)',
-              fontWeight: 700,
-              fontSize: 13,
-              cursor: canRun ? 'pointer' : 'not-allowed',
-            }}
-          >
-            {isRunning ? '⏳ Executando...' : '▶ Executar'}
-          </button>
+          {isRunning ? (
+            <button
+              onClick={handleCancel}
+              style={{
+                width: '100%',
+                padding: '9px',
+                background: 'var(--danger)',
+                border: 'none',
+                borderRadius: 'var(--radius-md)',
+                color: '#fff',
+                fontWeight: 700,
+                fontSize: 13,
+                cursor: 'pointer',
+              }}
+            >
+              ⏹ Cancelar
+            </button>
+          ) : (
+            <button
+              onClick={handleRun}
+              disabled={!canRun}
+              style={{
+                width: '100%',
+                padding: '9px',
+                background: canRun ? 'var(--brand)' : 'var(--bg-elevated)',
+                border: 'none',
+                borderRadius: 'var(--radius-md)',
+                color: canRun ? '#fff' : 'var(--text-disabled)',
+                fontWeight: 700,
+                fontSize: 13,
+                cursor: canRun ? 'pointer' : 'not-allowed',
+              }}
+            >
+              ▶ Executar
+            </button>
+          )}
         </div>
       </div>
 
@@ -191,9 +303,9 @@ export default function ExecutarPage() {
               ✓ Concluído
             </span>
           )}
-          {isDone && status?.status === 'blocked' && (
+          {isDone && (status?.status === 'blocked' || status?.status === 'failed') && (
             <span style={{ fontSize: 10, background: 'var(--danger-dim)', color: 'var(--danger)', border: '1px solid var(--danger-border)', borderRadius: 'var(--radius-full)', padding: '2px 8px', fontWeight: 600 }}>
-              Bloqueado
+              {status?.status === 'failed' ? 'Cancelado' : 'Bloqueado'}
             </span>
           )}
         </div>
@@ -222,14 +334,14 @@ export default function ExecutarPage() {
         {isDone && (
           <div
             style={{
-              background: status?.status === 'blocked' ? 'var(--danger-dim)' : 'var(--success-dim)',
-              border: `1px solid ${status?.status === 'blocked' ? 'var(--danger-border)' : 'var(--success-border)'}`,
+              background: (status?.status === 'blocked' || status?.status === 'failed') ? 'var(--danger-dim)' : 'var(--success-dim)',
+              border: `1px solid ${(status?.status === 'blocked' || status?.status === 'failed') ? 'var(--danger-border)' : 'var(--success-border)'}`,
               borderRadius: 'var(--radius-lg)',
               padding: '16px 20px',
             }}
           >
-            <p style={{ fontSize: 14, fontWeight: 700, color: status?.status === 'blocked' ? 'var(--danger)' : 'var(--success)', marginBottom: 10 }}>
-              {status?.status === 'blocked' ? '🔴 Pipeline Bloqueado' : '✓ Pipeline Concluído'}
+            <p style={{ fontSize: 14, fontWeight: 700, color: (status?.status === 'blocked' || status?.status === 'failed') ? 'var(--danger)' : 'var(--success)', marginBottom: 10 }}>
+              {status?.status === 'blocked' ? '🔴 Pipeline Bloqueado' : status?.status === 'failed' ? '⏹ Execução Cancelada' : '✓ Pipeline Concluído'}
             </p>
             {status?.nextSteps && status.nextSteps.length > 0 && (
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 12 }}>
@@ -240,7 +352,7 @@ export default function ExecutarPage() {
             )}
             <div style={{ display: 'flex', gap: 8 }}>
               <button
-                onClick={() => navigate('/relatorio')}
+                onClick={() => navigate(executionId ? `/relatorio/${executionId}` : '/relatorio')}
                 style={{
                   padding: '7px 14px',
                   background: 'var(--brand)',
@@ -253,6 +365,21 @@ export default function ExecutarPage() {
                 }}
               >
                 📊 Ver Relatório →
+              </button>
+              <button
+                onClick={handleReset}
+                style={{
+                  padding: '7px 14px',
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border)',
+                  borderRadius: 'var(--radius-md)',
+                  color: 'var(--text-secondary)',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                ↺ Nova Execução
               </button>
             </div>
           </div>

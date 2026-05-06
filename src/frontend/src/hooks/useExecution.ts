@@ -5,6 +5,7 @@ export interface ExecutionStep {
   status: 'pending' | 'running' | 'done' | 'blocked';
   output?: string;
   durationMs?: number;
+  blockedReason?: string;
 }
 
 export interface ExecutionStatus {
@@ -64,7 +65,20 @@ export function useExecution() {
     }
   }, [poll]);
 
+  const cancel = useCallback(() => {
+    stopPolling();
+    setStatus((prev) => prev ? { ...prev, status: 'failed' } : null);
+  }, [stopPolling]);
+
+  const reset = useCallback(() => {
+    stopPolling();
+    setExecutionId(null);
+    setStatus(null);
+    setError(null);
+    setLoading(false);
+  }, [stopPolling]);
+
   useEffect(() => () => stopPolling(), [stopPolling]);
 
-  return { run, executionId, status, loading, error };
+  return { run, cancel, reset, executionId, status, loading, error };
 }
