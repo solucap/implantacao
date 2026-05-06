@@ -37,7 +37,7 @@ function parseStepPreview(output?: string): StepPreview | null {
   return null;
 }
 
-function StepRow({ step }: { step: ExecutionStep; index: number }) {
+function StepRow({ step }: { step: ExecutionStep }) {
   useEffect(() => {
     injectPulseAnimation();
   }, []);
@@ -325,8 +325,8 @@ export default function ExecutarPage() {
 
         {status?.steps && status.steps.length > 0 && (
           <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '14px 16px' }}>
-            {status.steps.map((step, i) => (
-              <StepRow key={step.agentId} step={step} index={i} />
+            {status.steps.map((step) => (
+              <StepRow key={step.agentId} step={step} />
             ))}
           </div>
         )}

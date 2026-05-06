@@ -43,6 +43,7 @@ export function useExecution() {
   }, [stopPolling]);
 
   const run = useCallback(async (clientName: string, squad: string, problem: string) => {
+    stopPolling();
     setLoading(true);
     setError(null);
     setStatus(null);
@@ -63,7 +64,7 @@ export function useExecution() {
     } finally {
       setLoading(false);
     }
-  }, [poll]);
+  }, [stopPolling, poll]);
 
   const cancel = useCallback(() => {
     stopPolling();
