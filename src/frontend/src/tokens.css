@@ -1,0 +1,80 @@
+:root {
+  /* === SURFACES === */
+  --bg-page:        #0f1117;
+  --bg-card:        #1a1d27;
+  --bg-elevated:    #22263a;
+  --border:         #2e3352;
+  --border-active:  #6366f1;
+
+  /* === BRAND (indigo) === */
+  --brand:          #6366f1;
+  --brand-light:    #818cf8;
+  --brand-text:     #a5b4fc;
+  --brand-dim:      rgba(99,102,241,0.15);
+  --brand-dim-border: rgba(99,102,241,0.3);
+
+  /* === STATUS === */
+  --success:        #22c55e;
+  --success-dim:    rgba(34,197,94,0.15);
+  --success-border: rgba(34,197,94,0.3);
+  --warning:        #eab308;
+  --warning-dim:    rgba(234,179,8,0.15);
+  --warning-border: rgba(234,179,8,0.3);
+  --danger:         #ef4444;
+  --danger-dim:     rgba(239,68,68,0.15);
+  --danger-border:  rgba(239,68,68,0.3);
+
+  /* === TEXT === */
+  --text-primary:   #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted:     #64748b;
+  --text-disabled:  #334155;
+
+  /* === LEGACY (mantidos para compatibilidade) === */
+  --color-surface-page:    #0f1117;
+  --color-surface-card:    #1a1d27;
+  --color-surface-hover:   #22263a;
+  --color-border:          #2e3352;
+  --color-text-primary:    #e2e8f0;
+  --color-text-secondary:  #94a3b8;
+  --color-text-muted:      #64748b;
+  --color-brand:           #6366f1;
+  --color-brand-dim:       rgba(99,102,241,0.15);
+  --color-status-running:  #818cf8;
+  --color-status-approved: #22c55e;
+  --color-status-blocked:  #ef4444;
+  --color-status-idle:     #64748b;
+
+  /* === SPACING === */
+  --spacing-2: 8px;
+  --spacing-4: 16px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+
+  /* === RADIUS === */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-full: 9999px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Scrollbar dark */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-card); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-active); }
