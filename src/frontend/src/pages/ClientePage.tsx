@@ -3,8 +3,8 @@ import { useHistory } from '../hooks/useHistory';
 import StatusBadge from '../components/StatusBadge';
 import PipelineBar from '../components/PipelineBar';
 import AgentAvatar from '../components/AgentAvatar';
+import { PIPELINE_STEPS } from '../constants/pipeline';
 
-const PIPELINE_STEPS = ['Planej.', 'Kickoff', 'Config.', 'Treino', 'Validação', 'Teste', 'Go-live'];
 const AGENTS = [
   { seed: 'Rodrigo', name: 'Rodrigo', role: 'Diagnóstico' },
   { seed: 'Marcos', name: 'Marcos', role: 'Técnico' },

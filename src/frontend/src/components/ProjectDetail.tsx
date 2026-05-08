@@ -5,13 +5,12 @@ import { Project } from '../hooks/useProjects';
 import StatusBadge from './StatusBadge';
 import PipelineBar from './PipelineBar';
 import AgentAvatar from './AgentAvatar';
+import { PIPELINE_STEPS } from '../constants/pipeline';
 
 interface ProjectDetailProps {
   project: Project;
   onRefresh: () => void;
 }
-
-const PIPELINE_STEPS = ['Planej.', 'Kickoff', 'Config.', 'Treino', 'Validação', 'Teste', 'Go-live'];
 const AGENTS = ['Rodrigo', 'Marcos', 'Fernanda', 'Priscila', 'Bruno'];
 
 export default function ProjectDetail({ project, onRefresh }: ProjectDetailProps) {

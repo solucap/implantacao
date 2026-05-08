@@ -3,8 +3,16 @@ import { useParams } from 'react-router-dom';
 import PipelineBar from '../components/PipelineBar';
 import AgentAvatar from '../components/AgentAvatar';
 import StatusBadge from '../components/StatusBadge';
+import { PIPELINE_STEPS } from '../constants/pipeline';
 
 type Section = 'overview' | 'agents' | 'analysis' | 'risks' | 'actions' | 'docs';
+
+const CLIENTES = [
+  { id: 'c1', nome: 'Recapadora Modelo Ltda.', goLive: '30/06/2026', progresso: 43, faseAtual: 2, riscos: 2, onTrack: true },
+  { id: 'c2', nome: 'Borracharia Central S/A', goLive: '30/08/2026', progresso: 14, faseAtual: 0, riscos: 1, onTrack: true },
+  { id: 'c3', nome: 'Pneus Norte Distribuidora', goLive: '01/06/2026', progresso: 100, faseAtual: 6, riscos: 0, onTrack: false },
+  { id: 'c4', nome: 'AutoPneus Sudeste ME', goLive: '—', progresso: 0, faseAtual: -1, riscos: 0, onTrack: false },
+];
 
 const SECTIONS: { key: Section; icon: string; label: string }[] = [
   { key: 'overview', icon: '📊', label: 'Visão Geral' },
@@ -15,7 +23,6 @@ const SECTIONS: { key: Section; icon: string; label: string }[] = [
   { key: 'docs', icon: '📄', label: 'Documentos' },
 ];
 
-const PIPELINE_STEPS = ['Planej.', 'Kickoff', 'Config.', 'Treino', 'Validação', 'Teste', 'Go-live'];
 
 const AGENTS = [
   { seed: 'Rodrigo', name: 'Rodrigo', role: 'Diagnóstico', output: 'Risco alto identificado — financeiro', active: false },
@@ -65,14 +72,15 @@ const DOCS = [
   { name: 'Plano de ação', type: 'PDF', date: '04/05/2026', url: '/files/plano-de-acao.pdf' },
 ];
 
-function OverviewSection() {
+function OverviewSection({ cliente }: { cliente: typeof CLIENTES[0] }) {
+  const completedSteps = Array.from({ length: cliente.faseAtual }, (_, i) => i);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
         {[
-          { label: 'Progresso', value: '43%', color: 'var(--brand)' },
-          { label: 'Fases concluídas', value: '2/7', color: 'var(--success)' },
-          { label: 'Riscos', value: '2', color: 'var(--warning)' },
+          { label: 'Progresso', value: `${cliente.progresso}%`, color: 'var(--brand)' },
+          { label: 'Fases concluídas', value: `${cliente.faseAtual < 0 ? 0 : cliente.faseAtual}/7`, color: 'var(--success)' },
+          { label: 'Riscos', value: String(cliente.riscos), color: cliente.riscos > 0 ? 'var(--warning)' : 'var(--text-muted)' },
         ].map((s) => (
           <div key={s.label} style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: '12px 14px' }}>
             <p style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>{s.label}</p>
@@ -82,14 +90,14 @@ function OverviewSection() {
       </div>
       <div style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '16px 20px' }}>
         <p style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Pipeline</p>
-        <PipelineBar steps={PIPELINE_STEPS} currentStep={2} completedSteps={[0, 1]} />
+        <PipelineBar steps={PIPELINE_STEPS} currentStep={cliente.faseAtual} completedSteps={completedSteps} />
       </div>
-      <div style={{ background: 'var(--bg-elevated)', border: '1px solid var(--success-border)', borderRadius: 'var(--radius-md)', padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ background: 'var(--bg-elevated)', border: `1px solid var(--${cliente.onTrack ? 'success' : 'border'}-border)`, borderRadius: 'var(--radius-md)', padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <p style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 3 }}>Go-live previsto</p>
-          <p style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>30/06/2026</p>
+          <p style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>{cliente.goLive}</p>
         </div>
-        <StatusBadge status="on-track" businessLanguage />
+        {cliente.progresso > 0 && <StatusBadge status={cliente.onTrack ? 'on-track' : 'completed'} businessLanguage />}
       </div>
     </div>
   );
@@ -299,6 +307,8 @@ function DocsSection() {
 export default function RelatorioPage() {
   const { id } = useParams<{ id?: string }>();
   const [activeSection, setActiveSection] = useState<Section>('overview');
+  const [selectedClienteId, setSelectedClienteId] = useState(CLIENTES[0].id);
+  const cliente = CLIENTES.find((c) => c.id === selectedClienteId)!;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_reportData, setReportData] = useState<unknown>(null);
 
@@ -316,7 +326,7 @@ export default function RelatorioPage() {
   }, [id]);
 
   const sectionContent: Record<Section, JSX.Element> = {
-    overview: <OverviewSection />,
+    overview: <OverviewSection cliente={cliente} />,
     agents: <AgentsSection />,
     analysis: <AnalysisSection />,
     risks: <RisksSection />,
@@ -342,6 +352,28 @@ export default function RelatorioPage() {
         <p style={{ fontSize: 9, color: 'var(--text-disabled)', textTransform: 'uppercase', letterSpacing: '0.08em', padding: '0 6px', marginBottom: 6 }}>
           Relatório {id ? `#${id.slice(0, 6)}` : ''}
         </p>
+        <select
+          value={selectedClienteId}
+          onChange={(e) => setSelectedClienteId(e.target.value)}
+          style={{
+            width: '100%',
+            background: 'var(--bg-elevated)',
+            border: '1px solid var(--border)',
+            borderRadius: 'var(--radius-md)',
+            color: 'var(--text-primary)',
+            fontSize: 11,
+            padding: '6px 8px',
+            cursor: 'pointer',
+            marginBottom: 8,
+            outline: 'none',
+          }}
+        >
+          {CLIENTES.map((c) => (
+            <option key={c.id} value={c.id} style={{ background: 'var(--bg-card)' }}>
+              {c.nome}
+            </option>
+          ))}
+        </select>
         {SECTIONS.map((s) => {
           const isActive = activeSection === s.key;
           return (

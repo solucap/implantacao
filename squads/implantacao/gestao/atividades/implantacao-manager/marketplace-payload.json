@@ -1,0 +1,32 @@
+{
+  "scope": "josimar",
+  "name": "implantacao-manager",
+  "version": "1.0.0",
+  "visibility": "public",
+  "category": "implantacao",
+  "icon": "rocket",
+  "description": "Gerencia o ciclo completo de implantação de sistemas — do kickoff ao go-live. Squad com 7 agentes especializados que produzem: abertura do projeto, diagnóstico do cliente, plano master com cronograma, plano de treinamento, plano de migração de dados, checklist de go-live e relatório de status. Ideal para empresas de software que implantam sistemas em clientes (ERP, SaaS, etc.).",
+  "tags": [
+    "implantacao",
+    "project-management",
+    "go-live",
+    "onboarding",
+    "erp",
+    "software-deployment",
+    "treinamento",
+    "migracao-dados",
+    "cronograma",
+    "checklist"
+  ],
+  "readme": "README.md",
+  "squad_yaml": "squad.yaml",
+  "agents": [
+    "agents/gestor-projeto.md",
+    "agents/diagnostico.md",
+    "agents/planejador.md",
+    "agents/treinamento.md",
+    "agents/migracao.md",
+    "agents/golive.md",
+    "agents/monitor.md"
+  ]
+}

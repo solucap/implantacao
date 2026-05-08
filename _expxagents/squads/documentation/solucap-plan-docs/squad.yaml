@@ -1,0 +1,25 @@
+name: solucap-plan-docs
+
+description: Geração completa de documentação técnica do sistema Solucap Plan
+
+pipeline:
+  - step: spec
+    agent: spec-writer
+
+  - step: plan
+    agent: plan-architect
+
+  - step: api
+    agent: api-designer
+
+  - step: database
+    agent: db-architect
+
+  - step: orchestrator
+    agent: orchestrator-writer
+
+  - step: rag
+    agent: rag-architect
+
+  - step: mcp
+    agent: mcp-architect

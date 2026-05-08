@@ -1,0 +1,27 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente (segredos)
+.env
+src/.env
+**/.env
+
+# MCP local
+.mcp.json
+
+# Builds compilados
+dist/
+src/dist/
+src/frontend/dist/
+*.tmp
+
+# Estado de execução dos squads (volátil)
+squads/**/state.json
+squads/**/state.json.tmp
+squads/**/output/
+
+# Claude Code (memória local da sessão)
+.claude/
+
+# Superpowers (sessões de brainstorm)
+.superpowers/

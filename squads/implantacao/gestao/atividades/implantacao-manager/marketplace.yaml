@@ -1,0 +1,92 @@
+# ExpxAgents Marketplace — Publish Manifest
+# Submit to: https://expxagents-marketplace-production.up.railway.app/publish
+
+publish:
+  scope: josimar
+  name: implantacao-manager
+  version: "1.0.0"
+  visibility: public
+  category: implantacao
+  icon: rocket
+
+  name_display: "Implantação Manager"
+
+  description: >
+    Gerencia o ciclo completo de implantação de sistemas — do kickoff ao go-live.
+    Squad com 7 agentes especializados que produzem: abertura do projeto, diagnóstico
+    do cliente, plano master com cronograma, plano de treinamento, plano de migração
+    de dados, checklist de go-live e relatório de status. Ideal para empresas de
+    software que implantam sistemas em clientes (ERP, SaaS, etc.).
+
+  tags:
+    - implantacao
+    - project-management
+    - go-live
+    - onboarding
+    - erp
+    - software-deployment
+    - treinamento
+    - migracao-dados
+    - cronograma
+    - checklist
+
+  agents:
+    - id: gestor-projeto
+      name: "Rodrigo Mendes"
+      base: scrum-master
+      role: "Abre o projeto, define escopo, prazo e responsáveis"
+
+    - id: diagnostico
+      name: "Marcos Oliveira"
+      base: deployment-manager
+      role: "Levantamento de infra, processos e dados do cliente"
+
+    - id: planejador
+      name: "Fernanda Costa"
+      base: environment-specialist
+      role: "Plano master com cronograma detalhado por fase"
+
+    - id: treinamento
+      name: "Priscila Alves"
+      base: onboarding-coach
+      role: "Plano de capacitação por perfil de usuário"
+
+    - id: migracao
+      name: "Bruno Santos"
+      base: migration-specialist
+      role: "Inventário, limpeza e migração de dados"
+
+    - id: golive
+      name: "Cláudia Ferreira"
+      base: go-live-coordinator
+      role: "Checklist, testes de aceitação e suporte pós go-live"
+
+    - id: monitor
+      name: "Tiago Ramos"
+      base: sla-monitor
+      role: "Relatório de status com semáforo e projeção de go-live"
+
+  pipeline:
+    steps: 7
+    checkpoints: 1
+    phases:
+      - Abertura do projeto
+      - Diagnóstico e kickoff
+      - Plano master
+      - "[ CHECKPOINT — aprovação do plano ]"
+      - Treinamento + Migração + Go-live (paralelo)
+      - Relatório de status
+
+  output:
+    format: markdown
+    documents:
+      - Documento de abertura do projeto
+      - Relatório de diagnóstico
+      - Plano master de implantação (cronograma)
+      - Plano de treinamento
+      - Plano de migração de dados
+      - Checklist e plano de go-live
+      - Relatório de status com semáforo
+
+  language: pt-BR
+  sector: implantacao
